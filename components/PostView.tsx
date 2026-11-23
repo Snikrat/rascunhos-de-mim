@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { formatDate, paragraphs } from "@/lib/format";
 import { photoUrl, type PublishedPost } from "@/lib/posts";
+import ExpandableBody from "./ExpandableBody";
 
 function Photo({ post }: { post: PublishedPost }) {
   const src = photoUrl(post.photo_path);
@@ -56,23 +57,20 @@ export default function PostView({ post, full = false }: { post: PublishedPost; 
   }
 
   const ps = paragraphs(post.body ?? "");
-  const cut = !full && ps.length > 3;
-  const shown = cut ? ps.slice(0, 2) : ps;
   const Title = full ? "h1" : "h2";
   return (
     <article className="post post--text">
       {date}
       <Title className="post-title">{full ? post.title : <Link href={href}>{post.title}</Link>}</Title>
       <Photo post={post} />
-      <div className="body">
-        {shown.map((p, i) => (
-          <p key={i}>{p}</p>
-        ))}
-      </div>
-      {cut && (
-        <Link className="more" href={href}>
-          continuar lendo
-        </Link>
+      {full ? (
+        <div className="body">
+          {ps.map((p, i) => (
+            <p key={i}>{p}</p>
+          ))}
+        </div>
+      ) : (
+        <ExpandableBody paragraphs={ps} />
       )}
     </article>
   );
